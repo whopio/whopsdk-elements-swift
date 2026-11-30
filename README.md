@@ -1,12 +1,14 @@
 # WhopElements
 
-The `WhopElements SDK` provides a simple way to integrate Whop's features into your iOS application:
+The WhopElements SDK provides a simple way to integrate Whop's features into your iOS application:
 
 - **WhopBalanceView** - Company balance, activity and withdrawals
+- **BalanceElement**, **ListElement**, **ActivityElement** - Wallet components for a company ledger
+- **AddressElement** - Billing and shipping address collection
 - **WhopChatView** - Real-time chat messaging
 - **WhopDMsListView** - Direct messages list
 
-For full documentation, visit [docs.whop.com](https://docs.whop.com/developer/guides/ios/installation#whopelements-embedded-chat-payouts).
+For full documentation, visit [docs.whop.com](https://docs.whop.com/developer/guides/ios/installation#whopelements-embedded-chat-and-wallet).
 
 ## Install
 
@@ -14,7 +16,7 @@ Add `WhopElements` to your Swift Package Manager dependencies:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/whopio/whopsdk-elements-swift.git", exact: "0.1.25")
+    .package(url: "https://github.com/whopio/whopsdk-elements-swift.git", exact: "1.0.0")
 ]
 ```
 
@@ -31,11 +33,7 @@ The SDK requires the following usage descriptions for KYC and media features:
 <string>We use your photo library so you can select and share photos or videos from your library.</string>
 ```
 
-On Mac Catalyst, chat message **Save image / Save video** actions and the attachment
-download button open the native file export dialog. The user chooses the destination
-(for example, Downloads); macOS manages the dialog's initial location. Sandboxed
-host apps need `com.apple.security.files.user-selected.read-write`. These actions
-do not request Photos access on Mac; iOS continues to save media to Photos.
+On Mac Catalyst, chat message **Save image / Save video** actions and the attachment download button open the native file export dialog. The user chooses the destination (for example, Downloads); macOS manages the dialog's initial location. Sandboxed host apps need `com.apple.security.files.user-selected.read-write`. These actions do not request Photos access on Mac; iOS continues to save media to Photos.
 
 ## Authentication
 
@@ -55,16 +53,16 @@ The SDK supports two authentication methods depending on which features you use:
 
 ## WhopBalanceView
 
-Shows one currency balance of a company: the balance with its available, pending and reserve breakdown, the activity in that currency, and a Withdraw action that covers payout methods and identity verification.
+Shows one currency balance of a company: the balance with its available, pending and reserve breakdown, the activity in that currency, and a Withdraw action that covers payout methods and identity verification. The toolbar menu switches currency when the company holds more than one, and, once the company is verified, offers "Change country" to switch the payout country and "Change account details" to reset the payout account.
 
 ### Setup
 
-1. Generate an access token for the company from your backend using the [Create Access Token API](https://docs.whop.com/api-reference/access-tokens/create-access-token)
+1. Generate an access token for the company from your backend using the [Create Access Token API](https://docs.whop.com/api-reference/legacy/access-tokens/create-access-token)
 2. Create a token provider that returns the token
 3. Configure the SDK before displaying the view
 4. Push the view inside a `NavigationStack`. Its back button pops your stack.
 
-The view reads and withdraws with the token you mint. A token created without `scoped_actions` inherits every permission of your API key. If you scope it, include `company:balance:read`, `payout:account:read`, `payout:withdrawal:read`, `payout:destination:read`, `payout:withdraw_funds`, `payout:create_destination`, `payout:update_destination`, `payout:delete_destination`, `identity:read` and `identity:write`. Adding, reconnecting and removing payout methods needs a token minted from a company API key: an app API key cannot hold those three scopes.
+The view reads and withdraws with the token you mint. A token created without `scoped_actions` inherits every permission of your API key. If you scope it, include `company:balance:read`, `payout:account:read`, `payout:withdrawal:read`, `payout:destination:read`, `payout:withdraw_funds`, `payout:create_destination`, `payout:update_destination`, `payout:delete_destination`, `identity:read` and `identity:write`, plus `payout:account:update` to show "Change country" and "Change account details". Adding, reconnecting and removing payout methods needs a token minted from a company API key: an app API key cannot hold those three scopes.
 
 ### Example
 
@@ -73,8 +71,8 @@ import SwiftUI
 import WhopElements
 
 class BalanceTokenProvider: WhopTokenProvider {
-    /// For Balance and Checkout, you can use a token linked to your company.
-    /// Fetch it in your backend using https://docs.whop.com/api-reference/access-tokens/create-access-token
+    /// Balance and the wallet components use a token linked to your company.
+    /// Fetch it in your backend using https://docs.whop.com/api-reference/legacy/access-tokens/create-access-token
     func getToken() async -> WhopTokenResponse {
         let token = await fetchAccessToken()
         return WhopTokenResponse(accessToken: token)
@@ -107,7 +105,7 @@ struct WhopBalanceExample: View {
 | `thirdPartyClient` | Your company name, shown in the disclaimer under the activity |
 | `companyId` | The Whop company ID (biz_xxx) |
 | `ledgerAccountId` | The company's ledger account ID (ldgr_xxx) |
-| `currency` | Currency code of the balance to show, defaults to "usd" |
+| `currency` | Currency code of the balance to show first, defaults to "usd" |
 
 ---
 
@@ -119,10 +117,7 @@ Deprecated. Use `WhopBalanceView`, which takes the same parameters and token. `W
 
 ## Wallet Components
 
-Three views onto a company ledger: the total-balance chart, the balance list, and the
-activity feed. They authenticate the same way as `WhopBalanceView` — a company access token
-supplied through `WhopSDK.configure(tokenProvider:)` — and compose freely, so you can build a
-full balance screen or drop in a single piece.
+Three views onto a company ledger: the total-balance chart, the balance list, and the activity feed. They authenticate the same way as `WhopBalanceView`, with a company access token supplied through `WhopSDK.configure(tokenProvider:)`, and compose freely, so you can build a full balance screen or drop in a single piece.
 
 ### Example
 
@@ -147,7 +142,7 @@ struct WalletExample: View {
             .padding(16)
         }
         .task {
-            await WhopSDK.configure(tokenProvider: WalletTokenProvider())
+            await WhopSDK.configure(tokenProvider: BalanceTokenProvider())
         }
     }
 }
@@ -155,8 +150,7 @@ struct WalletExample: View {
 
 ### BalanceElement
 
-Total balance over time, with the headline value, period delta, and 1D/1W/1M/1Y/ALL range
-pills. Press and hold the chart to scrub; the headline follows the bucket under your finger.
+Total balance over time, with the headline value, period delta, and 1D/1W/1M/1Y/ALL range pills. Press and hold the chart to scrub; the headline follows the bucket under your finger.
 
 | Parameter | Description |
 |-----------|-------------|
@@ -186,12 +180,7 @@ The company's posted activity, paged as it scrolls. Loading, empty and error sta
 
 ## AddressElement
 
-Collects a billing or shipping address. Which fields appear, in what order, which of them are
-required and how the postal code is validated all follow the selected country's format — a
-German address asks for a postal code then a city, a Japanese one for a prefecture, an Irish one
-for an Eircode. The street field suggests addresses as the buyer types; picking one fills the rest.
-The country picker sits at the bottom, where every address form in the app already keeps it, and
-starts on the device's region.
+Collects a billing or shipping address. Which fields appear, in what order, which of them are required and how the postal code is validated all follow the selected country's format: a German address asks for a postal code then a city, a Japanese one for a prefecture, an Irish one for an Eircode. The street field suggests addresses as the buyer types; picking one fills the rest. The country picker sits at the bottom, where every address form in the app already keeps it, and starts on the device's region.
 
 It needs no token, so it renders before (or entirely without) `WhopSDK.configure`.
 
@@ -247,8 +236,7 @@ struct AddressExample: View {
 | `isComplete` | Whether every field the selected country requires is filled and valid |
 | `snapshot` | The latest `WhopAddressSnapshot`: the address, `isComplete`, and the errors |
 
-`WhopAddress` encodes to the same JSON keys as the web `AddressElement` (`postal_code`,
-`first_name`, ISO2 `country`), so one payload shape works on both platforms.
+`WhopAddress` encodes to the same JSON keys as the web `AddressElement` (`postal_code`, `first_name`, ISO2 `country`), so one payload shape works on both platforms.
 
 ---
 
@@ -308,10 +296,10 @@ struct WhopChatExample: View {
 
 ```swift
 public enum ChatEvent {
-    case profileTap(username: String, userId: String)  // User tapped a profile
-    case urlTap(url: URL)              // User tapped a link
-    case threadOpened(WhopChatThread)  // An automatic thread presentation opened
-    case messageSent(content: String)  // User sent a message
+    case profileTap(username: String, userId: String) // User tapped a profile
+    case urlTap(url: URL)                             // User tapped a link
+    case threadOpened(WhopChatThread)                 // An automatic thread presentation opened
+    case messageSent(content: String)                 // User sent a message
 }
 ```
 
@@ -416,6 +404,6 @@ var body: some View {
 
 ## Requirements
 
-- iOS 18.0+
+- iOS 18.0+ or Mac Catalyst 18.0+
 - Xcode 16.4+
-- Swift 5.10+
+- Swift 6.0+ toolchain

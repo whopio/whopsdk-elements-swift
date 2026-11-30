@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.0] - 2026-11-26
+
+First stable release. A Swift Package Manager requirement of `from: "0.1.x"` stops below 1.0.0, so update it to `from: "1.0.0"` or `exact: "1.0.0"` to receive this and later releases.
+
+### Added
+- A top-right menu on `WhopBalanceView` with a Currency picker when the company holds more than one cash currency
+- Change account details and Change country in that menu, shown once the company has a connected payout account and the token holds `payout:account:update`
+
+### Fixed
+- `WhopBalanceView` keeps showing the balance when the verification banners fail to load
+- Withdraw refreshes the verification status before routing, so a verified user is no longer sent to identity verification
+- A withdrawal rejected with `idempotency_key_mismatch` shows a conflict message and the next try uses a fresh key
+- `WhopBalanceView` refreshes its banners and balances after verification completes
+
 ## [0.1.25] - 2026-11-24
 
 ### Added
@@ -106,7 +120,7 @@
 ### Fixed
 - Experience chats in `WhopDMsListView` now show and clear unread indicators correctly
 
-## [0.1.13] - 2026-08-11
+## 0.1.13 - 2026-08-11
 
 ### Added
 - `AddressElement` — collects a billing or shipping address on the selected country's own format: its field set and order, its required fields, its subdivision list, and its postal-code validation. Offers address suggestions on the street field, and needs no access token
@@ -363,14 +377,19 @@ _Release yanked due to github error_
 
 _Initial release._
 
+[1.0.0]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/1.0.0
 [0.1.25]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.25
+[0.1.24]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.24
+[0.1.23]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.23
+[0.1.22]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.22
+[0.1.21]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.21
+[0.1.20]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.20
 [0.1.19]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.19
 [0.1.18]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.18
 [0.1.17]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.17
 [0.1.16]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.16
 [0.1.15]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.15
 [0.1.14]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.14
-[0.1.13]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.13
 [0.1.12]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.12
 [0.1.11]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.11
 [0.1.10]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.10

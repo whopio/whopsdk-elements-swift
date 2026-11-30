@@ -36,8 +36,8 @@ let package = Package(
         ),
         .binaryTarget(
             name: "Framework",
-            url: "https://github.com/whopio/whopsdk-elements-swift/releases/download/0.1.25/WhopElements.xcframework.zip",
-            checksum: "808a071438e9bcd0579d9d7112d99316071077d863e05644a9e8996ccbd6ae1d"
+            url: "https://github.com/whopio/whopsdk-elements-swift/releases/download/1.0.0/WhopElements.xcframework.zip",
+            checksum: "ec86eb2242fa555a6b58737800e2d0dfc396e6ab3b7c57893d2fae56266e46e2"
         ),
         .binaryTarget(
             name: "FrostedUI",
