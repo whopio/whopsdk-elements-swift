@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0] - 2026-12-08
+
+### Added
+- Message, media, link and file search in `WhopDMsListView`, with channels from DMs, groups and community chats in one list
+
+### Changed
+- `WhopDMsListView` pushes its own "See all" search results, so host it in a `NavigationStack` bound to a `NavigationPath` and append the selected channel to that path, as the README shows
+- Stripe Terminal now resolves from `stripe/stripe-terminal-ios-spm` at exactly 6.0.0, replacing the previous fork at 5.8.0 or later
+
+### Fixed
+- The Verify identity form in `WhopBalanceView` now shows the red required asterisk on every field it needs: first name, last name, date of birth, mobile number and, for a US address, the Social Security number. Before, only the address fields were marked, so users who filled in every marked field could not continue
+- Continuing with a required field empty now names that field, such as "Please enter your date of birth.", instead of "Please fill in all required fields."
+
 ## [1.0.0] - 2026-11-26
 
 First stable release. A Swift Package Manager requirement of `from: "0.1.x"` stops below 1.0.0, so update it to `from: "1.0.0"` or `exact: "1.0.0"` to receive this and later releases.
@@ -377,6 +390,7 @@ _Release yanked due to github error_
 
 _Initial release._
 
+[1.1.0]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/1.1.0
 [1.0.0]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/1.0.0
 [0.1.25]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.25
 [0.1.24]: https://github.com/whopio/whopsdk-elements-swift/releases/tag/0.1.24

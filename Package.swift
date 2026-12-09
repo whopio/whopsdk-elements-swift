@@ -17,7 +17,7 @@ let package = Package(
         .package(url: "https://github.com/livekit/webrtc-xcframework.git", exact: "144.7559.3"),
         .package(url: "https://github.com/intercom/intercom-ios-sp.git", .upToNextMajor(from: "19.10.0")),
         .package(url: "https://github.com/SumSubstance/IdensicMobileSDK-iOS.git", .upToNextMajor(from: "1.45.1")),
-        .package(url: "https://github.com/TomaszLizer/stripe-terminal-ios-spm.git", .upToNextMajor(from: "5.8.0")),
+        .package(url: "https://github.com/stripe/stripe-terminal-ios-spm.git", exact: "6.0.0"),
     ],
     targets: [
         .target(
@@ -36,7 +36,7 @@ let package = Package(
         ),
         .binaryTarget(
             name: "Framework",
-            url: "https://github.com/whopio/whopsdk-elements-swift/releases/download/1.0.0/WhopElements.xcframework.zip",
+            url: "https://github.com/whopio/whopsdk-elements-swift/releases/download/1.1.0/WhopElements.xcframework.zip",
             checksum: "ec86eb2242fa555a6b58737800e2d0dfc396e6ab3b7c57893d2fae56266e46e2"
         ),
         .binaryTarget(

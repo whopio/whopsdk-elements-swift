@@ -16,7 +16,7 @@ Add `WhopElements` to your Swift Package Manager dependencies:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/whopio/whopsdk-elements-swift.git", exact: "1.0.0")
+    .package(url: "https://github.com/whopio/whopsdk-elements-swift.git", exact: "1.1.0")
 ]
 ```
 
@@ -314,7 +314,13 @@ public enum ChatEvent {
 
 ## WhopDMsListView
 
-Displays a list of direct message conversations.
+Displays conversations with channel, message, media, link, and file search. Message searches respect the selected company and whether community chats are shown. Support chats can be found by name; their messages are not searched.
+
+### Navigation
+
+Use a `NavigationStack` bound to a `NavigationPath`, and append selected channels to that same path. The SDK pushes its own search result destinations for “See all”; a typed array such as `[AppRoute]` cannot hold those destinations. Use value-based navigation for screens leading to the channel list as well, so opening a chat preserves the results screen in Back navigation.
+
+In a tabbed app, put the `NavigationStack` inside the tab containing the channel list. Do not wrap the `TabView` in that stack.
 
 ### Example
 
@@ -323,20 +329,22 @@ import SwiftUI
 import WhopElements
 
 struct WhopDMsListExample: View {
-    @State private var selectedChannel: DMChannel?
+    @State private var path = NavigationPath()
 
     var body: some View {
-        WhopDMsListView { event in
-            switch event {
-            case let .channelSelected(channel):
-                selectedChannel = channel
+        NavigationStack(path: $path) {
+            WhopDMsListView { event in
+                switch event {
+                case let .channelSelected(channel):
+                    path.append(channel)
+                }
             }
-        }
-        .navigationTitle("Messages")
-        .navigationDestination(item: $selectedChannel) { channel in
-            WhopChatView(channelId: channel.id, style: .imessage)
-                .navigationBarTitleDisplayMode(.inline)
-                .navigationTitle(channel.name)
+            .navigationTitle("Messages")
+            .navigationDestination(for: DMChannel.self) { channel in
+                WhopChatView(channelId: channel.id, deeplinkToPostId: channel.deeplinkToPostId, style: .imessage, channelKind: channel.kind)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .navigationTitle(channel.name)
+            }
         }
         .task {
             // Ideally initialize as early as possible so views don't wait
